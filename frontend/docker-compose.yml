@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend
+  api:
+    build: .
+    container_name: hrms-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URL=mongodb://mongodb:27017
+      - DATABASE_NAME=hrms_lite
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+    networks:
+      - hrms-network
+
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: hrms-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+    networks:
+      - hrms-network
+
+  # Mongo Express (Optional - Database GUI)
+  mongo-express:
+    image: mongo-express:latest
+    container_name: hrms-mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongodb:27017
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=admin123
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+    networks:
+      - hrms-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  hrms-network:
+    driver: bridge
